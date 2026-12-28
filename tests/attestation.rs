@@ -1015,9 +1015,10 @@ fn a_mistyped_revocation_line_is_reported_rather_than_skipped() {
     let list = dir.path().join("revoked.txt");
 
     // A typo in a revocation list is a key that stays trusted, so it is an error
-    // rather than a skipped line.
-    let real =
-        attest::fingerprint(&ssh_keygen().unwrap(), &generate_key(dir.path(), "x@y")).unwrap();
+    // rather than a skipped line. Parsing needs no ssh-keygen: the committed
+    // fixture's known fingerprint is a real, well-formed entry, so this test runs
+    // where ssh-keygen is absent (the Nix build sandbox) instead of panicking.
+    let real = FIXTURE_FINGERPRINT;
     std::fs::write(&list, format!("{real}\n")).unwrap();
     assert_eq!(
         attest::Revocations::read(&list).unwrap().len(),

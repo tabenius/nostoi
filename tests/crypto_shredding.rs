@@ -290,6 +290,22 @@ assert nostoi.render_body({"x":sealed})["x"]=="[sealed]"
 assert nostoi.render_body({"x":sealed},erased_ids=["opaque-subject"])["x"]=="[erased]"
 print(json.dumps(sealed))
 "#;
+    // Hermetic builds (the Nix sandbox in Rebekah's checks.nostoi) have no Python.
+    // There the test skips; nostoi's own CI sets NOSTOI_REQUIRE_PYTHON_INTEROP so a
+    // missing interpreter or PyNaCl fails instead of quietly skipping.
+    let ready = Command::new("python3")
+        .args(["-c", "import nacl"])
+        .output()
+        .map(|output| output.status.success())
+        .unwrap_or(false);
+    if !ready {
+        assert!(
+            std::env::var_os("NOSTOI_REQUIRE_PYTHON_INTEROP").is_none(),
+            "python3 with PyNaCl is required (NOSTOI_REQUIRE_PYTHON_INTEROP is set)"
+        );
+        eprintln!("skipping python_and_rust_sealed_fields_interoperate: no python3 with PyNaCl");
+        return;
+    }
     let result = Command::new("python3")
         .args(["-c", script])
         .env("PYTHONPATH", module)

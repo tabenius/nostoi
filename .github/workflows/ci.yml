@@ -32,7 +32,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/crypto-python"
           "$RUNNER_TEMP/crypto-python/bin/python" -m pip install 'PyNaCl==1.6.0'
-          PATH="$RUNNER_TEMP/crypto-python/bin:$PATH" cargo test --workspace --all-features --locked
+          PATH="$RUNNER_TEMP/crypto-python/bin:$PATH" NOSTOI_REQUIRE_PYTHON_INTEROP=1 cargo test --workspace --all-features --locked
       - name: The Python reference and the crate write the same bytes
         # `tests/cli.rs` checks interoperability from the Rust side and skips
         # when python3 is absent. This is the mirror: it pins a known-answer
